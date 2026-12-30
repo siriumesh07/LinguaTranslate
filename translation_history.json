@@ -1,0 +1,42 @@
+
+import os
+from groq import Groq
+
+def translate_text(text, source, target):
+    try:
+        api_key = os.getenv("GROQ_API_KEY")
+
+        if not api_key:
+            return None, "Groq API key not found."
+
+        client = Groq(api_key=api_key)
+
+        response = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a professional translator. "
+                        "Translate text accurately. "
+                        "Return only the translated text. "
+                        "Do not explain anything."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"Translate from {source} to {target}:\n"
+                        f"{text}"
+                    )
+                }
+            ],
+            temperature=0.2
+        )
+
+        result = response.choices[0].message.content.strip()
+
+        return result, None
+
+    except Exception as e:
+        return None, f"Groq translation error: {e}"
